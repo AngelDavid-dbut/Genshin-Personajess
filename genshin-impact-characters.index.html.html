@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genshin Impact - Enciclopedia de Personajes</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Philosopher:wght@400;700&family=Cormorant+Garamond:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gold: #d4af37;
+            --primary-blue: #1a4d7a;
+            --accent-teal: #4ecdc4;
+            --accent-purple: #9b59b6;
+            --dark-bg: #0a0e27;
+            --card-bg: rgba(20, 30, 60, 0.8);
+            --text-light: #e8e6e3;
+            --text-gold: #f4e4c1;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Philosopher', sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-light);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        .background-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a2847 50%, #2a1b3d 100%);
+            overflow: hidden;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.5); }
+        }
+
+        .floating-element {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            animation: float 20s infinite ease-in-out;
+            opacity: 0.15;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(100px, -100px) rotate(120deg); }
+            66% { transform: translate(-100px, 100px) rotate(240deg); }
+        }
+
+        header {
+            text-align: center;
+            padding: 4rem 2rem 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-decoration {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--primary-gold), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 4.5rem;
+            font-weight: 900;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--primary-gold) 0%, var(--text-gold) 50%, var(--primary-gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 0.1em;
+            animation: titleGlow 4s ease-in-out infinite;
+        }
+
+        @keyframes titleGlow {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.3); }
+        }
+
+        .subtitle {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.5rem;
+            color: var(--accent-teal);
+            font-weight: 300;
+            letter-spacing: 0.3em;
+            margin-bottom: 2rem;
+            text-transform: uppercase;
+        }
+
+        .filter-section {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            padding: 2rem;
+            margin: 0 auto 3rem;
+            max-width: 1400px;
+        }
+
+        .filter-btn {
+            padding: 0.8rem 2rem;
+            border: 2px solid var(--primary-gold);
+            background: rgba(212, 175, 55, 0.1);
+            color: var(--text-gold);
+            font-family: 'Philosopher', sans-serif;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 600;
+        }
+
+        .filter-btn:hover {
+            color: var(--dark-bg);
+            background: var(--primary-gold);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.4);
+        }
+
+        .filter-btn.active {
+            background: var(--primary-gold);
+            color: var(--dark-bg);
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.6);
+            transform: scale(1.05);
+        }
+
+        .characters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2rem;
+            padding: 2rem;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .character-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.5s;
+            border: 2px solid transparent;
+            backdrop-filter: blur(10px);
+            animation: fadeInUp 0.8s ease-out;
+            animation-fill-mode: both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .character-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            border-color: var(--primary-gold);
+            box-shadow: 0 20px 60px rgba(212, 175, 55, 0.4);
+        }
+
+        .character-header {
+            height: 280px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-purple));
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .character-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            transition: transform 0.5s ease;
+        }
+
+        .character-card:hover .character-image {
+            transform: scale(1.1);
+        }
+
+        .character-gradient-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 100%;
+            background: linear-gradient(to top, rgba(10, 14, 39, 0.95) 0%, transparent 100%);
+            z-index: 2;
+        }
+
+        .character-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--primary-gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--dark-bg);
+            border: 4px solid var(--text-gold);
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.6);
+            position: relative;
+            z-index: 3;
+            margin-bottom: 1rem;
+        }
+
+        .character-body {
+            padding: 1.5rem;
+        }
+
+        .character-name {
+            font-family: 'Cinzel', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-gold);
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        .character-title {
+            font-size: 0.9rem;
+            color: var(--accent-teal);
+            text-align: center;
+            margin-bottom: 1rem;
+            font-style: italic;
+        }
+
+        .character-meta {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 1rem;
+            padding: 1rem 0;
+            border-top: 1px solid rgba(212, 175, 55, 0.3);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .meta-item {
+            text-align: center;
+        }
+
+        .meta-label {
+            font-size: 0.75rem;
+            color: var(--accent-teal);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.3rem;
+        }
+
+        .meta-value {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-gold);
+        }
+
+        .element-badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .element-anemo { background: linear-gradient(135deg, #74c3a7, #5fb89b); }
+        .element-geo { background: linear-gradient(135deg, #f5b461, #e09a42); }
+        .element-electro { background: linear-gradient(135deg, #b88ce3, #9965d8); }
+        .element-dendro { background: linear-gradient(135deg, #a3d55c, #85b842); }
+        .element-hydro { background: linear-gradient(135deg, #4fc3f7, #1e88e5); }
+        .element-pyro { background: linear-gradient(135deg, #ff6b6b, #e63946); }
+        .element-cryo { background: linear-gradient(135deg, #91e5f6, #4dd0e1); }
+
+        .rarity {
+            display: flex;
+            justify-content: center;
+            gap: 0.2rem;
+            margin: 1rem 0;
+        }
+
+        .star-icon {
+            color: var(--primary-gold);
+            font-size: 1.2rem;
+            animation: starPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes starPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.8; }
+        }
+
+        .star-icon:nth-child(2) { animation-delay: 0.2s; }
+        .star-icon:nth-child(3) { animation-delay: 0.4s; }
+        .star-icon:nth-child(4) { animation-delay: 0.6s; }
+        .star-icon:nth-child(5) { animation-delay: 0.8s; }
+
+        .abilities-preview {
+            margin-top: 1rem;
+        }
+
+        .ability-item {
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border-left: 3px solid var(--accent-teal);
+        }
+
+        .ability-name {
+            font-weight: 600;
+            color: var(--primary-gold);
+            font-size: 0.9rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .ability-desc {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            opacity: 0.9;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: 30px;
+            padding: 3rem;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            border: 3px solid var(--primary-gold);
+            box-shadow: 0 0 100px rgba(212, 175, 55, 0.5);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            font-size: 2rem;
+            cursor: pointer;
+            color: var(--text-gold);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(212, 175, 55, 0.2);
+            transition: all 0.3s;
+        }
+
+        .modal-close:hover {
+            background: var(--primary-gold);
+            color: var(--dark-bg);
+            transform: rotate(90deg);
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid var(--primary-gold);
+        }
+
+        .modal-character-image {
+            width: 300px;
+            height: 350px;
+            object-fit: cover;
+            object-position: center top;
+            border-radius: 20px;
+            margin: 0 auto 1.5rem;
+            display: block;
+            border: 3px solid var(--primary-gold);
+            box-shadow: 0 10px 40px rgba(212, 175, 55, 0.4);
+        }
+
+        .modal-title {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5rem;
+            color: var(--primary-gold);
+            margin-bottom: 0.5rem;
+        }
+
+        .detailed-abilities {
+            margin-top: 2rem;
+        }
+
+        .ability-detailed {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--accent-teal);
+            transition: all 0.3s;
+        }
+
+        .ability-detailed:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateX(10px);
+        }
+
+        .ability-type {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            background: var(--accent-purple);
+            border-radius: 15px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--dark-bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-gold);
+            border-radius: 5px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            margin-top: 4rem;
+            border-top: 2px solid var(--primary-gold);
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        .footer-text {
+            color: var(--accent-teal);
+            font-size: 1.1rem;
+            letter-spacing: 0.1em;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5rem; }
+            .subtitle { font-size: 1rem; }
+            .characters-grid { grid-template-columns: 1fr; padding: 1rem; }
+            .filter-btn { padding: 0.6rem 1rem; font-size: 0.85rem; }
+            .modal-content { padding: 2rem 1.5rem; margin: 1rem; }
+            .modal-character-image { width: 250px; height: 300px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="background-animation" id="bgAnimation"></div>
+
+    <header>
+        <div class="header-decoration"></div>
+        <h1>GENSHIN IMPACT</h1>
+        <p class="subtitle">Enciclopedia de Personajes</p>
+    </header>
+
+    <div class="filter-section">
+        <button class="filter-btn active" data-filter="all">Todos</button>
+        <button class="filter-btn" data-filter="5">⭐⭐⭐⭐⭐</button>
+        <button class="filter-btn" data-filter="4">⭐⭐⭐⭐</button>
+        <button class="filter-btn" data-filter="pyro">Pyro</button>
+        <button class="filter-btn" data-filter="hydro">Hydro</button>
+        <button class="filter-btn" data-filter="anemo">Anemo</button>
+        <button class="filter-btn" data-filter="electro">Electro</button>
+        <button class="filter-btn" data-filter="dendro">Dendro</button>
+        <button class="filter-btn" data-filter="cryo">Cryo</button>
+        <button class="filter-btn" data-filter="geo">Geo</button>
+    </div>
+
+    <div class="characters-grid" id="charactersGrid"></div>
+
+    <div class="modal" id="characterModal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalName"></h2>
+                <p class="character-title" id="modalTitle"></p>
+                <div class="character-meta" id="modalMeta"></div>
+            </div>
+            <div class="detailed-abilities" id="modalAbilities"></div>
+        </div>
+    </div>
+
+    <footer>
+        <p class="footer-text">✦ Creado con pasión por los Viajeros ✦</p>
+        <p class="footer-text" style="margin-top: 0.5rem; font-size: 0.9rem;">Actualizado a Febrero 2026</p>
+    </footer>
+
+    <script>
+        const characters = [
+            { name: "Diluc", title: "El Justiciero Nocturno", element: "pyro", weapon: "Claymore", rarity: 5, region: "Mondstadt", imgName: "Diluc", abilities: [
+                { name: "Searing Onslaught", type: "Habilidad Elemental", desc: "Realiza un ataque frontal de llamas en 3 golpes consecutivos." },
+                { name: "Dawn", type: "Explosión Elemental", desc: "Libera un fénix de fuego que causa daño Pyro masivo." },
+                { name: "Relentless", type: "Talento Pasivo", desc: "Aumenta el daño contra enemigos afectados por Pyro." }
+            ]},
+            { name: "Jean", title: "Gran Maestra Dandelion", element: "anemo", weapon: "Sword", rarity: 5, region: "Mondstadt", imgName: "Qin", abilities: [
+                { name: "Gale Blade", type: "Habilidad Elemental", desc: "Lanza a los enemigos con viento y causa daño Anemo." },
+                { name: "Dandelion Breeze", type: "Explosión Elemental", desc: "Crea un campo de curación continua." },
+                { name: "Wind Companion", type: "Talento Pasivo", desc: "Ataques normales regeneran HP." }
+            ]},
+            { name: "Venti", title: "Bardo Errante", element: "anemo", weapon: "Bow", rarity: 5, region: "Mondstadt", imgName: "Venti", abilities: [
+                { name: "Skyward Sonnet", type: "Habilidad Elemental", desc: "Invoca vendaval que lanza enemigos al aire." },
+                { name: "Wind's Grand Ode", type: "Explosión Elemental", desc: "Torbellino masivo que absorbe enemigos." },
+                { name: "Stormeye", type: "Talento Pasivo", desc: "Regenera energía al usar explosión." }
+            ]},
+            { name: "Zhongli", title: "Vago Morax", element: "geo", weapon: "Polearm", rarity: 5, region: "Liyue", imgName: "Zhongli", abilities: [
+                { name: "Dominus Lapidis", type: "Habilidad Elemental", desc: "Crea pilar de piedra que resuena con Geo." },
+                { name: "Planet Befall", type: "Explosión Elemental", desc: "Meteorito que petrifica enemigos." },
+                { name: "Resonant Waves", type: "Talento Pasivo", desc: "Escudo reduce resistencias elementales." }
+            ]},
+            { name: "Raiden Shogun", title: "Narukami Ogosho", element: "electro", weapon: "Polearm", rarity: 5, region: "Inazuma", imgName: "Shougun", abilities: [
+                { name: "Transcendence", type: "Habilidad Elemental", desc: "Coordina ataques Electro continuos." },
+                { name: "Secret Art: Musou Shinsetsu", type: "Explosión Elemental", desc: "Modo Musou Isshin con katana." },
+                { name: "Wishes Unnumbered", type: "Talento Pasivo", desc: "Restaura energía al equipo." }
+            ]},
+            { name: "Nahida", title: "Menor Señor Kusanali", element: "dendro", weapon: "Catalyst", rarity: 5, region: "Sumeru", imgName: "Nahida", abilities: [
+                { name: "All Schemes to Know", type: "Habilidad Elemental", desc: "Marca enemigos con Semillas de Skandha." },
+                { name: "Illusory Heart", type: "Explosión Elemental", desc: "Santuario de Maya que potencia elementos." },
+                { name: "Compassion Illuminated", type: "Talento Pasivo", desc: "Aumenta CRIT y maestría elemental." }
+            ]},
+            { name: "Furina", title: "Hydro Archon", element: "hydro", weapon: "Sword", rarity: 5, region: "Fontaine", imgName: "Furina", abilities: [
+                { name: "Salon Solitaire", type: "Habilidad Elemental", desc: "Invoca marionetas que atacan o curan." },
+                { name: "Let the People Rejoice", type: "Explosión Elemental", desc: "Fanfarria que aumenta daño del equipo." },
+                { name: "Endless Waltz", type: "Talento Pasivo", desc: "Cambios de HP generan Fanfarría." }
+            ]},
+            { name: "Mavuika", title: "Pyro Archon", element: "pyro", weapon: "Claymore", rarity: 5, region: "Natlan", imgName: "Mavuika", abilities: [
+                { name: "Ring of Searing Radiance", type: "Habilidad Elemental", desc: "Anillo de fuego continuo." },
+                { name: "Hour of Burning Skies", type: "Explosión Elemental", desc: "Guerrera de fuego con moto ardiente." },
+                { name: "Flames of the Sun", type: "Talento Pasivo", desc: "Acumula Fighting Spirit." }
+            ]},
+            { name: "Bennett", title: "Prueba de Fuego", element: "pyro", weapon: "Sword", rarity: 4, region: "Mondstadt", imgName: "Bennett", abilities: [
+                { name: "Passion Overload", type: "Habilidad Elemental", desc: "Golpe cargado de fuego." },
+                { name: "Fantastic Voyage", type: "Explosión Elemental", desc: "Círculo que cura y aumenta ATQ." },
+                { name: "Rekindle", type: "Talento Pasivo", desc: "Reduce cooldown con HP bajo." }
+            ]},
+            { name: "Xingqiu", title: "Joven Paria", element: "hydro", weapon: "Sword", rarity: 4, region: "Liyue", imgName: "Xingqiu", abilities: [
+                { name: "Guhua Sword", type: "Habilidad Elemental", desc: "Espadas orbitales protectoras." },
+                { name: "Raincutter", type: "Explosión Elemental", desc: "Espadas coordinadas." },
+                { name: "Hydropathic", type: "Talento Pasivo", desc: "Espadas curan personaje activo." }
+            ]}
+        ];
+
+        function initPage() {
+            createBackgroundElements();
+            renderCharacters(characters);
+            setupFilters();
+        }
+
+        function createBackgroundElements() {
+            const bg = document.getElementById('bgAnimation');
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = Math.random() * 3 + 1 + 'px';
+                star.style.height = star.style.width;
+                star.style.animationDelay = Math.random() * 3 + 's';
+                bg.appendChild(star);
+            }
+        }
+
+        function renderCharacters(chars) {
+            const grid = document.getElementById('charactersGrid');
+            grid.innerHTML = '';
+            
+            chars.forEach((char, index) => {
+                const card = document.createElement('div');
+                card.className = 'character-card';
+                card.style.animationDelay = (index * 0.05) + 's';
+                const stars = '★'.repeat(char.rarity);
+                const imgName = char.imgName || char.name;
+                
+                card.innerHTML = `
+                    <div class="character-header">
+                        <img src="https://api.ambr.top/assets/UI/UI_Gacha_AvatarImg_${imgName}.png" 
+                             alt="${char.name}" class="character-image" onerror="this.style.display='none'">
+                        <div class="character-gradient-overlay"></div>
+                        <div class="character-icon">${char.name.charAt(0)}</div>
+                    </div>
+                    <div class="character-body">
+                        <h3 class="character-name">${char.name}</h3>
+                        <p class="character-title">${char.title}</p>
+                        <div class="rarity">${stars.split('').map(s => '<span class="star-icon">' + s + '</span>').join('')}</div>
+                        <div class="character-meta">
+                            <div class="meta-item">
+                                <div class="meta-label">Elemento</div>
+                                <div class="meta-value"><span class="element-badge element-${char.element}">${char.element}</span></div>
+                            </div>
+                            <div class="meta-item">
+                                <div class="meta-label">Arma</div>
+                                <div class="meta-value">${char.weapon}</div>
+                            </div>
+                        </div>
+                        <div class="abilities-preview">
+                            ${char.abilities.slice(0, 2).map(ab => '<div class="ability-item"><div class="ability-name">' + ab.name + '</div><div class="ability-desc">' + ab.desc.substring(0, 60) + '...</div></div>').join('')}
+                        </div>
+                    </div>
+                `;
+                card.addEventListener('click', () => openModal(char));
+                grid.appendChild(card);
+            });
+        }
+
+        function setupFilters() {
+            const buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    buttons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const filter = btn.dataset.filter;
+                    let filtered = characters;
+                    if (filter !== 'all') {
+                        filtered = characters.filter(char => {
+                            if (filter === '5' || filter === '4') return char.rarity === parseInt(filter);
+                            return char.element === filter;
+                        });
+                    }
+                    renderCharacters(filtered);
+                });
+            });
+        }
+
+        function openModal(char) {
+            const modal = document.getElementById('characterModal');
+            const imgName = char.imgName || char.name;
+            document.getElementById('modalName').textContent = char.name;
+            document.getElementById('modalTitle').textContent = char.title;
+            
+            const modalHeader = document.querySelector('.modal-header');
+            let existingImage = modalHeader.querySelector('.modal-character-image');
+            if (existingImage) existingImage.remove();
+            
+            const charImage = document.createElement('img');
+            charImage.className = 'modal-character-image';
+            charImage.src = 'https://api.ambr.top/assets/UI/UI_Gacha_AvatarImg_' + imgName + '.png';
+            charImage.alt = char.name;
+            charImage.onerror = function() { this.style.display = 'none'; };
+            modalHeader.insertBefore(charImage, modalHeader.firstChild);
+            
+            document.getElementById('modalMeta').innerHTML = `
+                <div class="meta-item"><div class="meta-label">Elemento</div><div class="meta-value"><span class="element-badge element-${char.element}">${char.element}</span></div></div>
+                <div class="meta-item"><div class="meta-label">Arma</div><div class="meta-value">${char.weapon}</div></div>
+                <div class="meta-item"><div class="meta-label">Rareza</div><div class="meta-value">${'★'.repeat(char.rarity)}</div></div>
+                <div class="meta-item"><div class="meta-label">Región</div><div class="meta-value">${char.region}</div></div>
+            `;
+            
+            document.getElementById('modalAbilities').innerHTML = char.abilities.map(ab => 
+                '<div class="ability-detailed"><span class="ability-type">' + ab.type + '</span><div class="ability-name">' + ab.name + '</div><div class="ability-desc">' + ab.desc + '</div></div>'
+            ).join('');
+            
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('characterModal').classList.remove('active');
+        }
+
+        document.getElementById('characterModal').addEventListener('click', (e) => {
+            if (e.target.id === 'characterModal') closeModal();
+        });
+
+        window.addEventListener('load', initPage);
+    </script>
+</body>
+</html>
